@@ -1,0 +1,203 @@
+
+from abc import ABC, abstractmethod
+
+class Product(ABC):
+    def __init__(self, item_id, name, price, material, quality_grade):
+        self.item_id = item_id
+        self.name = name
+        self.price = price
+        self.material = material
+        self.quality_grade = quality_grade
+
+    @abstractmethod
+    def show_details(self):
+        pass
+
+
+class CarpetProduct(Product):
+    def __init__(self, item_id, name, price, material, quality_grade, warp_type, weft_type):
+        super().__init__(item_id, name, price, material, quality_grade)
+        self.warp_type = warp_type
+        self.weft_type = weft_type
+
+    def show_details(self):
+        print("[CarpetProduct] Carpet Information:")
+        print(f"ID: {self.item_id}, Name: {self.name}, Price: {self.price}, Material: {self.material}, Quality: {self.quality_grade}")
+        print(f"Warp: {self.warp_type}, Weft: {self.weft_type}")
+
+
+class GilimProduct(Product):
+    def __init__(self, item_id, name, price, material, quality_grade, warp_type, weft_type, size):
+        super().__init__(item_id, name, price, material, quality_grade)
+        self.warp_type = warp_type
+        self.weft_type = weft_type
+        self.size = size
+
+    def show_details(self):
+        print("[GilimProduct] Gilim Information:")
+        print(f"ID: {self.item_id}, Name: {self.name}, Price: {self.price}, Material: {self.material}, Quality: {self.quality_grade}")
+        print(f"Warp: {self.warp_type}, Weft: {self.weft_type}, Size: {self.size}")
+
+
+class LeatherProduct(Product):
+    def __init__(self, item_id, name, price, material, quality_grade, leather_type, size):
+        super().__init__(item_id, name, price, material, quality_grade)
+        self.leather_type = leather_type
+        self.size = size
+
+    def show_details(self):
+        print("[LeatherProduct] Leather Product:")
+        print(f"ID: {self.item_id}, Name: {self.name}, Price: {self.price}, Material: {self.material}, Quality: {self.quality_grade}")
+        print(f"Leather Type: {self.leather_type}, Size: {self.size}")
+
+
+class User:
+    def __init__(self, first_name, last_name, email, password, address):
+        self.first_name = first_name
+        self.last_name = last_name
+        self._email = email
+        self.__password = password
+        self.address = address
+
+    def show_profile(self):
+        print(f"Name: {self.first_name} {self.last_name}")
+        print(f"Email: {self._email}")
+        print(f"Address: {self.address}")
+
+    def check_password(self, input_pass):
+        return self.__password == input_pass
+
+
+class OrderItem:
+    def __init__(self, product, quantity):
+        self.product = product
+        self.quantity = quantity
+
+    def calc_subtotal(self):
+        return self.product.price * self.quantity
+
+    def show_item(self):
+        self.product.show_details()
+        print(f"Quantity: {self.quantity}, Subtotal: {self.calc_subtotal()}")
+
+
+class Order:
+    order_count = 0
+
+    def __init__(self, order_id, user_id, order_date):
+        self.order_id = order_id
+        self.user_id = user_id
+        self.order_date = order_date
+        self.items = []
+        Order.order_count += 1
+
+    def add_item(self, order_item):
+        self.items.append(order_item)
+
+    def total_amount(self):
+        return sum(item.calc_subtotal() for item in self.items)
+
+    def show_order(self):
+        print(f"Order ID: {self.order_id}, User ID: {self.user_id}, Date: {self.order_date}")
+        for item in self.items:
+            item.show_item()
+        print("Total:", self.total_amount())
+
+    @classmethod
+    def show_total_orders(cls):
+        print("Total orders registered:", cls.order_count)
+
+    @staticmethod
+    def __calculate_discount(total_price):
+        if total_price > 10000000:
+            return total_price * 0.1
+        return 0
+
+    @classmethod
+    def show_discount_for_example(cls):
+        sample_total = 15000000
+        discount = cls.__calculate_discount(sample_total)
+        print(f"Discount for total {sample_total} is: {discount}")
+
+
+class Payment:
+    def __init__(self, product_id, user_id, payment_type):
+        self.product_id = product_id
+        self.user_id = user_id
+        self.payment_type = payment_type
+
+    def make_payment(self):
+        print(f"Payment made for product {self.product_id} by user {self.user_id} via {self.payment_type}")
+
+
+class Cash(Payment):
+    def __init__(self, product_id, user_id, cash_tendered):
+        super().__init__(product_id, user_id, "Cash")
+        self.cash_tendered = cash_tendered
+
+
+class Check(Payment):
+    def __init__(self, product_id, user_id, bank_id):
+        super().__init__(product_id, user_id, "Check")
+        self.bank_id = bank_id
+
+
+class Credit(Payment):
+    def __init__(self, product_id, user_id, number, card_type, exp_date, name):
+        super().__init__(product_id, user_id, "Credit")
+        self.__number = number
+        self.card_type = card_type
+        self.exp_date = exp_date
+        self.name = name
+
+    def masked_card(self):
+        return "****-****-****-" + self.__number[-4:]
+
+
+# ==== اجرای برنامه ====
+
+if __name__ == "__main__":
+    user = User("Sara", "Mohammadi", "sara@gmail.com", "pass123", "Shiraz")
+
+    carpet = CarpetProduct(1, "Persian Carpet", 8000000, "Silk", "A+", "Cotton", "Wool")
+    gilim = GilimProduct(2, "Nomadic Gilim", 3000000, "Wool", "B", "Wool", "Wool", "120x180")
+    leather = LeatherProduct(3, "Leather Wallet", 500000, "Leather", "A", "Cow", "Standard")
+
+    order = Order(order_id=101, user_id=1, order_date="2025-05-23")
+    order.add_item(OrderItem(carpet, 2))
+    order.add_item(OrderItem(gilim, 1))
+
+    payment = Credit(1, 1, "1234567890123456", "Visa", "12/26", "Sara")
+
+    print("===== USER INFO =====")
+    user.show_profile()
+
+    print("\n===== ORDER INFO =====")
+    order.show_order()
+
+    print("\n===== POLYMORPHISM: PRODUCTS =====")
+    carpet.show_details()
+    gilim.show_details()
+    leather.show_details()
+
+    print("\n===== PAYMENT INFO =====")
+    payment.make_payment()
+    print("Masked Card:", payment.masked_card())
+
+    print("\n===== FEATURE ACCESS =====")
+    print("User Email:", user._email)
+    print("Carpet Name:", carpet.name)
+
+    print("\n===== METHOD CALLS =====")
+    user.show_profile()
+    carpet.show_details()
+    order.show_order()
+
+    print("\n===== CLASS METHOD DEMO =====")
+    Order.show_total_orders()
+
+    print("\n===== PRIVATE METHOD via CLASSMETHOD =====")
+    Order.show_discount_for_example()
+
+    print("\n===== PASSWORD CHECK =====")
+    print("Password correct?", user.check_password("pass123"))
